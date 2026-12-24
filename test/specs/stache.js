@@ -375,36 +375,124 @@ describe('stache', () => {
         ]);
     });
 
-    it('should support a complex each directive', () => {
+    it('should support an each directive with an object', () => {
         const tpl = stache(`
-            {{each Object.entries(data) as [key, value]}}
+            {{each props as key, value}}
                 {{key}}: {{value}}
             {{/each}}
         `);
 
         const result1 = tpl({
-            data: {
+            props: {
                 foo: 1,
                 bar: 2,
-                baz: 10,
-                qux: 50
+                baz: 3
             }
         });
+
         expectResult(result1, [
-            ['', ': ', '', ': ', '', ': ', '', ': ', ''],
-            ['foo', 1, 'bar', 2, 'baz', 10, 'qux', 50]
+            ['', ': ', '', ': ', '', ': ', ''],
+            ['foo', 1, 'bar', 2, 'baz', 3]
         ]);
 
         const result2 = tpl({
-            data: {
-                a: 'foo',
-                b: 'bar',
-                c: 'baz'
+            props: {
+                a: 10,
+                b: 20,
+                c: 30,
+                d: 40,
+                e: 50
             }
         });
         expectResult(result2, [
-            ['', ': ', '', ': ', '', ': ', ''],
-            ['a', 'foo', 'b', 'bar', 'c', 'baz']
+            ['', ': ', '', ': ', '', ': ', '', ': ', '', ': ', ''],
+            ['a', 10, 'b', 20, 'c', 30, 'd', 40, 'e', 50]
+        ]);
+    });
+
+    it('should support nested object each directives', () => {
+        const tpl = stache(`
+            {{each props as name, obj}}
+                {{each obj as key, value}}
+                    {{key}}, {{value}}
+                {{/each}}
+            {{/each}}
+        `);
+
+        const result1 = tpl({
+            props: {
+                foo: {
+                    a: 1,
+                    b: 2,
+                    c: 3
+                },
+                bar: {
+                    y: 10,
+                    z: 20
+                }
+            }
+        });
+
+        expectResult(result1, [
+            ['', ', ', '', ', ', '', ', ', '', ', ', '', ', ', ''],
+            ['a', 1, 'b', 2, 'c', 3, 'y', 10, 'z', 20]
+        ]);
+
+        const result2 = tpl({
+            props: {
+                aaa: {
+                    aa: true,
+                    bb: false
+                },
+                bbb: {
+                    cc: 'foo',
+                    dd: 'bar',
+                    ee: 'baz'
+                },
+                ccc: {
+                    ff: 123
+                }
+            }
+        });
+
+        expectResult(result2, [
+            ['', ', ', '', ', ', '', ', ', '', ', ', '', ', ', '', ', ', ''],
+            ['aa', true, 'bb', false, 'cc', 'foo', 'dd', 'bar', 'ee', 'baz', 'ff', 123]
+        ]);
+    });
+
+    it('should support each directive with iterable', () => {
+        function makeIterator(chars) {
+            let i = 0;
+            return {
+                [Symbol.iterator]() {
+                    return {
+                        next: () => i < chars.length ? {value: chars[i++], done: false} : {done: true}
+                    };
+                }
+            };
+        }
+
+        const tpl = stache(`
+            {{each items as item}}
+                {{item}}
+            {{/each}}
+        `);
+
+        const result1 = tpl({
+            items: makeIterator([1, 2, 3])
+        });
+        expectResult(result1, [
+            ['', '', '', ''],
+            [1, 2, 3]
+        ]);
+
+        const result2 = tpl({
+            items: makeIterator(['a', 'b', 'c', 'd', 'e'])
+        });
+        expectResult(result2, [
+            ['', '', '', '', '', ''],
+            ['a', 'b', 'c', 'd', 'e']
         ]);
     });
 

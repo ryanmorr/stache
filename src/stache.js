@@ -4,11 +4,23 @@ const EACH_RE = /^each\s+(.*)\s+as\s+(.*)$/;
 const IF_RE = /^if\s+(.*)$/;
 const ELSE_IF_RE = /^else if\s+(.*)$/;
 
+function isIterable(obj) {
+    return obj != null && typeof obj !== 'string' && typeof obj[Symbol.iterator] === 'function';
+}
+
+function each(obj, callback) {
+    if (isIterable(obj)) {
+        Array.from(obj).forEach(callback);
+    } else {
+        Object.entries(obj).forEach(([key, value]) => callback(key, value));
+    }
+}
+
 export default function stache(source) {
     let tpl;
     return (data) => {
 		if (!tpl) {
-            tpl = new Function('_data', `
+            tpl = new Function('_data', '_each', `
                 let _strings = [], _sequence = [], _values = [];
                 let ${Object.keys(data).map((key) => `${key} = _data['${key}']`).join(',')};
                 _sequence.push('${
@@ -16,7 +28,7 @@ export default function stache(source) {
                         if (code.startsWith('each')) {
                             let loop = EACH_RE.exec(code);
                             if (loop) {
-                                return `'); (${loop[1]}).forEach((${loop[2]}) => { _sequence.push('`;
+                                return `'); _each(${loop[1]}, (${loop[2]}) => { _sequence.push('`;
                             }
                         } else if (code.startsWith('if')) {
                             let conditional = (IF_RE).exec(code);
@@ -42,6 +54,6 @@ export default function stache(source) {
                 return [_strings, _values];
             `);
 		}
-		return tpl(data);
+		return tpl(data, each);
 	};
 }
