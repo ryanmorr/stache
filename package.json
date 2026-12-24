@@ -5,7 +5,10 @@
   "license": "Unlicense",
   "author": "Ryan Morr",
   "homepage": "https://github.com/ryanmorr/stache",
-  "repository": "github:ryanmorr/stache",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ryanmorr/stache.git"
+  },
   "bugs": "https://github.com/ryanmorr/stache/issues",
   "keywords": [
     "javascript",
