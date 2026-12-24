@@ -1,15 +1,15 @@
 {
   "name": "@ryanmorr/stache",
   "description": "Micro mustache-style template parser",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "Unlicense",
   "author": "Ryan Morr",
   "homepage": "https://github.com/ryanmorr/stache",
+  "bugs": "https://github.com/ryanmorr/stache/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ryanmorr/stache.git"
   },
-  "bugs": "https://github.com/ryanmorr/stache/issues",
   "keywords": [
     "javascript",
     "template",
