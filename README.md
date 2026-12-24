@@ -31,27 +31,78 @@ console.log(strings); //=> ["", " ", ""]
 console.log(values); //=> ["John", "Doe"]
 ```
 
-In addition to simple value interpolation, loops, if/else statements, and expressions are also supported:
+In addition to simple value interpolation, you can also execute expressions between the delimiters:
+
+``` javascript
+const tpl = stache(`{{a + b * c}}`);
+
+const [strings, values] = tpl({
+    a: 1,
+    b: 2,
+    c: 3
+});
+
+console.log(strings); //=> ["", ""]
+console.log(values); //=> [7]
+```
+
+Manipulate control flow with if/else statements:
+
+``` javascript
+const tpl = stache(`
+    {{if hour < 12}}
+        Good Morning
+    {{else if hour < 18}}
+        Good afternoon
+    {{else}}
+        Good evening
+    {{/if}}
+`);
+
+const [strings, values] = tpl({
+    hour: 15
+});
+
+console.log(strings); //=> ["Good afternoon"]
+console.log(values); //=>  []
+```
+
+Loop through arrays and iterables:
 
 ``` javascript
 const tpl = stache(`
     {{each items as item, index}}
-        {{if index === 0}}
-            {{ item + 10 }}
-        {{else if index === 1}}
-            {{ item - 10 }}
-        {{else}}
-            {{ item }}
-        {{/if}}
+        {{index + 1}}: {{item}}
     {{/each}}
 `);
 
 const [strings, values] = tpl({
-    items: [10, 20, 30]
+    items: ['foo', 'bar', 'baz']
 });
 
-console.log(strings); //=> ["", "", "", ""]
-console.log(values); //=> [20, 10, 30]
+console.log(strings); //=> ["", ": ", "", ": ", "", ": ", ""]
+console.log(values); //=>  [1, "foo", 2, "bar", 3, "baz"]
+```
+
+Enumerate object key/value pairs:
+
+``` javascript
+const tpl = stache(`
+    {{each props as key, value}}
+        {{key}}: {{value}}
+    {{/each}}
+`);
+
+const [strings, values] = tpl({
+    props: {
+        foo: 1,
+        bar: 2,
+        baz: 3
+    }
+});
+
+console.log(strings); //=> ["", ": ", "", ": ", "", ": ", ""]
+console.log(values); //=>  ["foo", 1, "bar", 2, "baz", 3]
 ```
 
 ## Examples
